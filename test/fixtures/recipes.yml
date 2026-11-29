@@ -5,3 +5,11 @@ bolognese:
     Simmer with tomatoes for an hour.
   portions: 4
   protein_tags: ["beef", "pork"]
+  in_weekly_plan: false
+
+tacos:
+  name: Grilled sea bass
+  preparation: Grill the fish and fill the tortillas.
+  portions: 2
+  protein_tags: ["fish"]
+  in_weekly_plan: true

@@ -1,9 +1,12 @@
 class RecipesController < ApplicationController
   before_action :set_recipe, only: %i[ show edit update destroy ]
 
-  # GET /recipes
+  # GET /recipes, or GET /recipes?in_weekly_plan=1 for the weekly plan
   def index
+    @weekly_plan_only = params[:in_weekly_plan] == "1"
     @recipes = Recipe.order(:name)
+    @recipes = @recipes.in_weekly_plan if @weekly_plan_only
+    @weekly_plan_empty = !Recipe.in_weekly_plan.exists?
   end
 
   # GET /recipes/1

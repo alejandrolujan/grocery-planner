@@ -113,6 +113,17 @@ class RecipeTest < ActiveSupport::TestCase
     assert_includes recipe.errors[:ingredients], "must include at least one ingredient"
   end
 
+  test "a new recipe is not in the weekly plan" do
+    recipe = build_recipe
+    recipe.save!
+
+    assert_not recipe.reload.in_weekly_plan
+  end
+
+  test "in_weekly_plan returns only planned recipes" do
+    assert_equal [ recipes(:tacos) ], Recipe.in_weekly_plan.to_a
+  end
+
   test "destroying a recipe deletes its ingredients" do
     assert_difference "Ingredient.count", -2 do
       recipes(:bolognese).destroy!

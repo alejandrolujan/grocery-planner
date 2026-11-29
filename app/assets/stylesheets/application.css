@@ -87,6 +87,17 @@ thead th {
   border-bottom: 2px solid var(--line);
 }
 tbody tr:nth-child(even) { background: var(--stripe); }
+.plan-cell { white-space: nowrap; }
+.plan-cell form { display: inline; margin-left: .5rem; }
+.plan-cell .button { font-size: .8rem; padding: .3rem .65rem; }
+.plan-status { display: inline-block; min-width: 2rem; }
+
+.list-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.list-toolbar form { margin: 0; }
+.filters { display: flex; gap: 1.25rem; }
+.filters a { text-decoration: none; color: var(--muted); padding: .2rem 0; border-bottom: 2px solid transparent; }
+.filters a:hover { color: var(--ink); }
+.filters a[aria-current="page"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--herb); }
 tbody td a { font-weight: 600; text-decoration: none; }
 tbody td a:hover { text-decoration: underline; }
 

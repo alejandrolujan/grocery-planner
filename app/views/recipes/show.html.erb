@@ -8,6 +8,9 @@
 
   <dt>Protein</dt>
   <dd><%= protein_pills(@recipe.protein_tags) %></dd>
+
+  <dt>In weekly plan</dt>
+  <dd id="weekly-plan-status"><%= weekly_plan_status(@recipe) %></dd>
 </dl>
 
 <h2>Ingredients</h2>
@@ -21,6 +24,7 @@
 <div id="preparation"><%= simple_format @recipe.preparation %></div>
 
 <div class="actions">
+  <%= weekly_plan_button(@recipe) %>
   <%= link_to "Edit", edit_recipe_path(@recipe), class: "button" %>
   <%= button_to "Delete", @recipe, method: :delete, class: "button button-danger", data: { turbo_confirm: "Delete this recipe?" } %>
   <%= link_to "Back to recipes", recipes_path %>

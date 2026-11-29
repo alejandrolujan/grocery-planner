@@ -1,6 +1,8 @@
 class Recipe < ApplicationRecord
   PROTEIN_TAGS = %w[beef pork fish other].freeze
 
+  scope :in_weekly_plan, -> { where(in_weekly_plan: true) }
+
   has_many :ingredients, -> { order(:id) }, dependent: :destroy, inverse_of: :recipe
   accepts_nested_attributes_for :ingredients, allow_destroy: true, reject_if: :all_blank
 

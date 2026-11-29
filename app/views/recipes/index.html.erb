@@ -1,21 +1,40 @@
-<% content_for :title, "Recipes" %>
+<% heading = @weekly_plan_only ? "Weekly plan" : "Recipes" %>
+<% content_for :title, heading %>
 
-<h1>Recipes</h1>
+<h1><%= heading %></h1>
+
+<div class="list-toolbar">
+  <nav class="filters" aria-label="Filter recipes">
+    <%= link_to "All recipes", recipes_path, aria: { current: (@weekly_plan_only ? nil : "page") } %>
+    <%= link_to "In my weekly plan", recipes_path(in_weekly_plan: 1), aria: { current: (@weekly_plan_only ? "page" : nil) } %>
+  </nav>
+
+  <% unless @weekly_plan_empty %>
+    <%= button_to "Clear weekly plan", weekly_plan_path, method: :delete, class: "button button-danger",
+          data: { turbo_confirm: "Remove all recipes from your weekly plan?" } %>
+  <% end %>
+</div>
 
 <% if @recipes.any? %>
   <table id="recipes">
     <thead>
-      <tr><th>Name</th><th>Protein</th></tr>
+      <tr><th>Name</th><th>Protein</th><th>In weekly plan</th></tr>
     </thead>
     <tbody>
       <% @recipes.each do |recipe| %>
         <tr id="<%= dom_id recipe %>">
           <td><%= link_to recipe.name, recipe %></td>
           <td><%= protein_pills(recipe.protein_tags) %></td>
+          <td class="plan-cell">
+            <span class="plan-status"><%= weekly_plan_status(recipe) %></span>
+            <%= weekly_plan_button(recipe) %>
+          </td>
         </tr>
       <% end %>
     </tbody>
   </table>
+<% elsif @weekly_plan_only %>
+  <p>Your weekly plan is empty. <%= link_to "See all recipes", recipes_path %> to add some.</p>
 <% else %>
   <p>No recipes yet.</p>
 <% end %>

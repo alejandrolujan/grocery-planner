@@ -9,3 +9,9 @@ mince:
   name: Minced beef
   quantity: 300
   unit: g
+
+white_fish:
+  recipe: tacos
+  name: White fish
+  quantity: 400
+  unit: g

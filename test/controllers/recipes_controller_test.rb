@@ -22,6 +22,85 @@ class RecipesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "index shows whether each recipe is in the weekly plan, with the matching button" do
+    get recipes_url
+
+    assert_select "th", "In weekly plan"
+    assert_select "tr##{dom_id(recipes(:bolognese))} .plan-status", "No"
+    assert_select "tr##{dom_id(recipes(:bolognese))} form[action=?][method=post]:not(:has(input[name=_method]))",
+      recipe_weekly_plan_path(recipes(:bolognese)) do
+      assert_select "button", "Add to plan"
+    end
+    assert_select "tr##{dom_id(recipes(:tacos))} .plan-status", "Yes"
+    assert_select "tr##{dom_id(recipes(:tacos))} form[action=?]", recipe_weekly_plan_path(recipes(:tacos)) do
+      assert_select "input[name=_method][value=delete]"
+      assert_select "button", "Remove from plan"
+    end
+  end
+
+  test "the weekly plan filter shows only planned recipes" do
+    get recipes_url(in_weekly_plan: 1)
+
+    assert_response :success
+    assert_select "h1", "Weekly plan"
+    assert_select "#recipes tbody tr", 1
+    assert_select "#recipes", text: /Grilled sea bass/
+    assert_select "#recipes", text: /Spaghetti bolognese/, count: 0
+    assert_select ".filters a[aria-current=page]", "In my weekly plan"
+  end
+
+  test "an empty weekly plan says so and offers no clear button" do
+    recipes(:tacos).update!(in_weekly_plan: false)
+
+    get recipes_url(in_weekly_plan: 1)
+    assert_select "p", /Your weekly plan is empty\./
+    assert_select "form[action=?]", weekly_plan_path, count: 0
+
+    get recipes_url
+    assert_select "form[action=?]", weekly_plan_path, count: 0
+  end
+
+  test "a non-empty weekly plan offers a confirmed clear button" do
+    get recipes_url
+
+    assert_select "form[action=?]", weekly_plan_path do
+      assert_select "input[name=_method][value=delete]"
+      assert_select "button[data-turbo-confirm]", "Clear weekly plan"
+    end
+  end
+
+  test "the top bar marks Weekly Plan or Recipe List as the current page" do
+    get recipes_url(in_weekly_plan: 1)
+    assert_select "header.topbar a[href=?]", recipes_path(in_weekly_plan: 1), text: "Weekly Plan"
+    assert_select "header.topbar a[aria-current=page]", "Weekly Plan"
+
+    get recipes_url
+    assert_select "header.topbar a[aria-current=page]", "Recipe List"
+
+    get recipe_url(@recipe)
+    assert_select "header.topbar a[aria-current=page]", "Recipe List"
+  end
+
+  test "show displays weekly plan membership with the matching button" do
+    get recipe_url(recipes(:tacos))
+    assert_select "#weekly-plan-status", "Yes"
+    assert_select ".actions button", "Remove from plan"
+
+    get recipe_url(@recipe)
+    assert_select "#weekly-plan-status", "No"
+    assert_select ".actions button", "Add to plan"
+  end
+
+  test "editing a recipe never changes its weekly plan membership" do
+    tacos = recipes(:tacos)
+
+    patch recipe_url(tacos), params: { recipe: { name: "Sea bass tacos", in_weekly_plan: "0" } }
+
+    assert_redirected_to recipe_url(tacos)
+    assert_equal "Sea bass tacos", tacos.reload.name
+    assert tacos.in_weekly_plan
+  end
+
   test "index says when there are no recipes" do
     Recipe.destroy_all
     get recipes_url
