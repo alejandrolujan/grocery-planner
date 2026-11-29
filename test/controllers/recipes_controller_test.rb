@@ -10,7 +10,16 @@ class RecipesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "#recipes a[href=?]", recipe_path(@recipe), text: "Spaghetti bolognese"
-    assert_select "#recipes td", text: "beef, pork"
+    assert_select "#recipes tr##{ActionView::RecordIdentifier.dom_id(@recipe)} .pill", 2
+    assert_select "#recipes .pill.pill-beef", "beef"
+    assert_select "#recipes .pill.pill-pork", "pork"
+  end
+
+  test "every page has a top bar linking to the recipe list" do
+    [ root_url, new_recipe_url, recipe_url(@recipe), edit_recipe_url(@recipe) ].each do |url|
+      get url
+      assert_select "header.topbar nav a[href=?]", recipes_path, text: "Recipe List"
+    end
   end
 
   test "index says when there are no recipes" do
@@ -27,7 +36,8 @@ class RecipesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", "Spaghetti bolognese"
     assert_select "dd", "4"
-    assert_select "dd", "beef, pork"
+    assert_select "dd .pill.pill-beef", "beef"
+    assert_select "dd .pill.pill-pork", "pork"
     assert_select "#ingredients li", 2
     assert_select "#ingredients li", "Spaghetti — 500 g"
     assert_select "#ingredients li", "Minced beef — 300 g"
@@ -42,7 +52,7 @@ class RecipesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     Recipe::PROTEIN_TAGS.each do |tag|
-      assert_select "input[type=checkbox][name='recipe[protein_tags][]'][value=?]", tag
+      assert_select "label.pill-option.pill-#{tag} input[type=checkbox][name='recipe[protein_tags][]'][value=?]", tag
     end
     assert_select "input[name='recipe[ingredients_attributes][0][name]']"
     assert_select "input[type=number][name='recipe[ingredients_attributes][0][quantity]']"

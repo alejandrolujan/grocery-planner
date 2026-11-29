@@ -1,27 +1,144 @@
-body {
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
-  max-width: 44rem;
-  margin: 2rem auto;
-  padding: 0 1rem;
+/* A quiet kitchen palette: recipe-card paper, cast-iron ink, a herb-green accent. */
+:root {
+  --paper: #f5f0e6;
+  --card: #fffdf8;
+  --ink: #2e2924;
+  --muted: #6e655b;
+  --line: #ddd3c2;
+  --stripe: #f4eee3;
+  --herb: #56644a;
+  --herb-dark: #434f39;
+  --bar: #3b332d;
+  --bar-text: #f1e9db;
+  --danger: #8e3a31;
+
+  --beef: #9c3b33;
+  --pork: #b0591f;
+  --fish: #e6d8bd;
+  --fish-text: #4f4232;
+  --other: #3f6184;
+
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
-table { border-collapse: collapse; width: 100%; }
-th, td { text-align: left; padding: 0.4rem 0.5rem; border-bottom: 1px solid #ddd; }
+*, *::before, *::after { box-sizing: border-box; }
 
-.notice { color: #1d6b3a; }
-.errors { color: #b00020; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.55 var(--sans);
+}
 
-.field { margin-bottom: 1rem; }
-.field > label { display: block; font-weight: 600; }
-.field input[type="text"], .field textarea { width: 100%; box-sizing: border-box; }
-fieldset { border: 1px solid #ddd; padding: 0.5rem 1rem; }
-legend { font-weight: 600; }
-.checkbox { margin-right: 1rem; }
+h1, h2, legend {
+  font-family: var(--serif);
+  font-weight: 600;
+  color: var(--ink);
+}
+h1 { font-size: 2rem; margin: 0 0 1.25rem; padding-bottom: .5rem; border-bottom: 2px solid var(--line); }
+h2 { font-size: 1.3rem; margin: 1.75rem 0 .5rem; }
 
-.ingredient { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; }
-.ingredient input[type="text"] { flex: 1; }
-.ingredient .quantity { width: 6rem; }
+a { color: var(--herb-dark); }
+a:hover { color: var(--ink); }
 
-.actions { display: flex; gap: 1rem; align-items: center; margin-top: 1.5rem; }
-.actions form { display: inline; }
+/* Top bar */
+.topbar { background: var(--bar); border-bottom: 3px solid var(--herb); }
+.topbar-inner {
+  max-width: 48rem; margin: 0 auto; padding: .75rem 1.25rem;
+  display: flex; align-items: center; gap: 2rem;
+}
+.brand { font-family: var(--serif); font-size: 1.25rem; color: var(--bar-text); text-decoration: none; }
+.brand:hover { color: #fff; }
+.nav-links { list-style: none; display: flex; gap: 1.25rem; margin: 0; padding: 0; }
+.nav-links a { color: var(--bar-text); text-decoration: none; padding: .25rem 0; border-bottom: 2px solid transparent; }
+.nav-links a:hover, .nav-links a[aria-current="page"] { border-bottom-color: var(--bar-text); }
+
+/* Page */
+.page {
+  max-width: 48rem; margin: 2rem auto; padding: 2rem 2.25rem;
+  background: var(--card); border: 1px solid var(--line); border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(46, 41, 36, .08);
+}
+
+.notice { background: #eef1e8; border-left: 4px solid var(--herb); padding: .6rem .9rem; margin: 0 0 1.5rem; }
+.errors { background: #f7ebe8; border-left: 4px solid var(--danger); padding: .6rem .9rem 0; margin-bottom: 1.5rem; color: var(--danger); }
+.errors h2 { font-size: 1rem; margin: 0 0 .25rem; color: var(--danger); }
+
+/* Buttons */
+.button, button {
+  display: inline-block; font: inherit; font-weight: 600; line-height: 1.2;
+  padding: .55rem 1.1rem; border-radius: 4px; cursor: pointer; text-decoration: none;
+  background: var(--herb); color: #fff; border: 1px solid var(--herb-dark);
+}
+.button:hover, button:hover { background: var(--herb-dark); color: #fff; }
+.button-secondary { background: transparent; color: var(--herb-dark); border-color: var(--herb); }
+.button-secondary:hover { background: #eef1e8; color: var(--herb-dark); }
+.button-quiet { background: transparent; color: var(--muted); border-color: var(--line); font-weight: 400; padding: .4rem .75rem; }
+.button-quiet:hover { background: var(--stripe); color: var(--ink); }
+.button-danger { background: transparent; color: var(--danger); border-color: var(--danger); }
+.button-danger:hover { background: var(--danger); color: #fff; }
+
+/* Recipe list */
+table { border-collapse: collapse; width: 100%; margin-bottom: 1.5rem; }
+th, td { text-align: left; padding: .65rem .75rem; }
+thead th {
+  font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+  border-bottom: 2px solid var(--line);
+}
+tbody tr:nth-child(even) { background: var(--stripe); }
+tbody td a { font-weight: 600; text-decoration: none; }
+tbody td a:hover { text-decoration: underline; }
+
+/* Protein pills */
+.pills, .pill-options { display: inline-flex; flex-wrap: wrap; gap: .35rem; }
+.pill {
+  display: inline-block; padding: .15rem .7rem; border-radius: 999px;
+  font-size: .8rem; font-weight: 600; text-transform: capitalize; line-height: 1.5;
+  color: #fff; border: 1px solid transparent;
+}
+.pill-beef  { background: var(--beef); }
+.pill-pork  { background: var(--pork); }
+.pill-fish  { background: var(--fish); color: var(--fish-text); border-color: #d3c19f; }
+.pill-other { background: var(--other); }
+
+/* On the form, an unchecked pill is an outline and a checked pill is filled. */
+.pill-option { cursor: pointer; font-size: .9rem; padding: .3rem .9rem; background: transparent; user-select: none; }
+.pill-option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.pill-option.pill-beef  { color: var(--beef);  border-color: var(--beef); }
+.pill-option.pill-pork  { color: var(--pork);  border-color: var(--pork); }
+.pill-option.pill-fish  { color: var(--fish-text); border-color: #c9b48d; }
+.pill-option.pill-other { color: var(--other); border-color: var(--other); }
+.pill-option:has(input:checked).pill-beef  { background: var(--beef);  color: #fff; }
+.pill-option:has(input:checked).pill-pork  { background: var(--pork);  color: #fff; }
+.pill-option:has(input:checked).pill-fish  { background: var(--fish);  color: var(--fish-text); }
+.pill-option:has(input:checked).pill-other { background: var(--other); color: #fff; }
+.pill-option:has(input:checked)::before { content: "✓ "; }
+.pill-option:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* Forms */
+.field { margin-bottom: 1.25rem; }
+.field > label { display: block; font-weight: 600; margin-bottom: .25rem; }
+fieldset { border: 1px solid var(--line); border-radius: 6px; padding: .75rem 1rem 1rem; margin: 0 0 1.25rem; }
+legend { padding: 0 .35rem; font-size: 1.05rem; }
+input[type="text"], input[type="number"], select, textarea {
+  font: inherit; color: var(--ink); background: #fff;
+  border: 1px solid var(--line); border-radius: 4px; padding: .45rem .6rem;
+}
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--herb); outline-offset: 0; border-color: var(--herb); }
+.field input[type="text"], .field textarea { width: 100%; }
+.field input[type="number"] { width: 7rem; }
+
+.ingredient { display: flex; gap: .5rem; align-items: center; margin-bottom: .5rem; }
+.ingredient input[type="text"] { flex: 1; min-width: 0; }
+.ingredient .quantity { width: 6.5rem; }
+
+/* Recipe detail */
+dl { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1.5rem; margin: 0 0 1rem; }
+dt { font-weight: 600; color: var(--muted); }
+dd { margin: 0; }
+#ingredients { padding-left: 1.25rem; }
+#ingredients li { padding: .15rem 0; }
+
+.actions { display: flex; gap: .75rem; align-items: center; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.actions form { display: inline; margin: 0; }

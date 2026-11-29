@@ -4,5 +4,5 @@
   <%= form.number_field :quantity, value: ingredient_quantity(form.object), placeholder: "Quantity", min: 0, step: "any", class: "quantity", aria: { label: "Ingredient quantity" } %>
   <%= form.select :unit, Ingredient::UNITS, { include_blank: "(no unit)" }, aria: { label: "Ingredient unit" } %>
   <%= form.hidden_field :_destroy, data: { ingredients_target: "destroy" } %>
-  <button type="button" data-action="ingredients#remove">Remove</button>
+  <button type="button" class="button button-quiet" data-action="ingredients#remove">Remove</button>
 <% end %>

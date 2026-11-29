@@ -23,9 +23,11 @@
 
   <fieldset class="field">
     <legend>Protein</legend>
-    <%= form.collection_check_boxes :protein_tags, Recipe::PROTEIN_TAGS, :itself, :capitalize do |b| %>
-      <%= b.label(class: "checkbox") { b.check_box + " " + b.text } %>
-    <% end %>
+    <div class="pill-options">
+      <%= form.collection_check_boxes :protein_tags, Recipe::PROTEIN_TAGS, :itself, :itself do |b| %>
+        <%= b.label(class: "pill pill-option pill-#{b.value}") { b.check_box + b.text } %>
+      <% end %>
+    </div>
   </fieldset>
 
   <fieldset class="field" data-controller="ingredients">
@@ -40,7 +42,7 @@
       <% end %>
     </template>
 
-    <button type="button" data-ingredients-target="addButton" data-action="ingredients#add">Add ingredient</button>
+    <button type="button" class="button button-secondary" data-ingredients-target="addButton" data-action="ingredients#add">Add ingredient</button>
   </fieldset>
 
   <div class="field">
@@ -49,6 +51,6 @@
   </div>
 
   <div>
-    <%= form.submit "Save recipe" %>
+    <%= form.submit "Save recipe", class: "button" %>
   </div>
 <% end %>

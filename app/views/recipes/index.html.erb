@@ -11,7 +11,7 @@
       <% @recipes.each do |recipe| %>
         <tr id="<%= dom_id recipe %>">
           <td><%= link_to recipe.name, recipe %></td>
-          <td><%= recipe.protein_tags.join(", ") %></td>
+          <td><%= protein_pills(recipe.protein_tags) %></td>
         </tr>
       <% end %>
     </tbody>
@@ -20,4 +20,4 @@
   <p>No recipes yet.</p>
 <% end %>
 
-<p><%= link_to "New recipe", new_recipe_path %></p>
+<p><%= link_to "New recipe", new_recipe_path, class: "button" %></p>
