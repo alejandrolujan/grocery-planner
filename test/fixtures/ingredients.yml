@@ -1,9 +1,11 @@
 spaghetti:
   recipe: bolognese
   name: Spaghetti
-  unit: 500 g
+  quantity: 500
+  unit: g
 
 mince:
   recipe: bolognese
   name: Minced beef
-  unit: 300 g
+  quantity: 300
+  unit: g

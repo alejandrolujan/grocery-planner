@@ -45,7 +45,8 @@ class RecipesControllerTest < ActionDispatch::IntegrationTest
       assert_select "input[type=checkbox][name='recipe[protein_tags][]'][value=?]", tag
     end
     assert_select "input[name='recipe[ingredients_attributes][0][name]']"
-    assert_select "input[name='recipe[ingredients_attributes][0][unit]']"
+    assert_select "input[type=number][name='recipe[ingredients_attributes][0][quantity]']"
+    assert_select "select[name='recipe[ingredients_attributes][0][unit]'] option", Ingredient::UNITS.size + 1
     assert_select "template input[name='recipe[ingredients_attributes][NEW_INGREDIENT][name]']"
   end
 
@@ -56,9 +57,9 @@ class RecipesControllerTest < ActionDispatch::IntegrationTest
           name: "Fish tacos", portions: "2", preparation: "Grill.\nAssemble.",
           protein_tags: [ "", "fish" ],
           ingredients_attributes: {
-            "0" => { name: "White fish", unit: "400 g" },
-            "1" => { name: "Tortillas", unit: "8 pieces" },
-            "2" => { name: "", unit: "" }
+            "0" => { name: "White fish", quantity: "400", unit: "g" },
+            "1" => { name: "Tortillas", quantity: "8", unit: "" },
+            "2" => { name: "", quantity: "", unit: "" }
           }
         } }
       end
@@ -67,7 +68,11 @@ class RecipesControllerTest < ActionDispatch::IntegrationTest
     recipe = Recipe.find_by!(name: "Fish tacos")
     assert_redirected_to recipe_url(recipe)
     assert_equal [ "fish" ], recipe.protein_tags
-    assert_equal [ [ "White fish", "400 g" ], [ "Tortillas", "8 pieces" ] ], recipe.ingredients.pluck(:name, :unit)
+    assert_equal [ [ "White fish", 400, "g" ], [ "Tortillas", 8, nil ] ], recipe.ingredients.pluck(:name, :quantity, :unit)
+
+    follow_redirect!
+    assert_select "#ingredients li", "White fish — 400 g"
+    assert_select "#ingredients li", "Tortillas — 8"
   end
 
   test "create with invalid input saves nothing and shows the errors" do
@@ -75,7 +80,7 @@ class RecipesControllerTest < ActionDispatch::IntegrationTest
       post recipes_url, params: { recipe: {
         name: "Fish tacos", portions: "2", preparation: "Grill.",
         protein_tags: [ "" ],
-        ingredients_attributes: { "0" => { name: "", unit: "" } }
+        ingredients_attributes: { "0" => { name: "", quantity: "", unit: "" } }
       } }
     end
 
@@ -95,6 +100,8 @@ class RecipesControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[type=checkbox][value=fish]:not([checked])"
     assert_select ".ingredient input[name$='[id]']", 2
     assert_select ".ingredient input[value=?]", "Minced beef"
+    assert_select ".ingredient input[name$='[quantity]'][value=?]", "300"
+    assert_select ".ingredient select[name$='[unit]'] option[selected]", "g"
   end
 
   test "update changes fields and adds, changes and removes ingredients" do
@@ -105,9 +112,9 @@ class RecipesControllerTest < ActionDispatch::IntegrationTest
       name: "Veggie bolognese", portions: "6", preparation: "Simmer.",
       protein_tags: [ "", "other" ],
       ingredients_attributes: {
-        "0" => { id: spaghetti.id, name: "Spaghetti", unit: "600 g", _destroy: "0" },
-        "1" => { id: mince.id, name: "Minced beef", unit: "300 g", _destroy: "1" },
-        "2" => { name: "Lentils", unit: "250 g", _destroy: "0" }
+        "0" => { id: spaghetti.id, name: "Spaghetti", quantity: "0.6", unit: "kg", _destroy: "0" },
+        "1" => { id: mince.id, name: "Minced beef", quantity: "300", unit: "g", _destroy: "1" },
+        "2" => { name: "Lentils", quantity: "250", unit: "g", _destroy: "0" }
       }
     } }
 
@@ -115,7 +122,8 @@ class RecipesControllerTest < ActionDispatch::IntegrationTest
     @recipe.reload
     assert_equal [ "Veggie bolognese", 6, "Simmer.", [ "other" ] ],
       [ @recipe.name, @recipe.portions, @recipe.preparation, @recipe.protein_tags ]
-    assert_equal [ [ "Spaghetti", "600 g" ], [ "Lentils", "250 g" ] ], @recipe.ingredients.pluck(:name, :unit)
+    assert_equal [ [ "Spaghetti", BigDecimal("0.6"), "kg" ], [ "Lentils", 250, "g" ] ],
+      @recipe.ingredients.pluck(:name, :quantity, :unit)
     assert_not Ingredient.exists?(mince.id)
   end
 
@@ -130,10 +138,10 @@ class RecipesControllerTest < ActionDispatch::IntegrationTest
 
   test "update cannot change another recipe's ingredients" do
     other = Recipe.create!(name: "Other", portions: 1, preparation: "x", protein_tags: [ "other" ],
-                           ingredients_attributes: [ { name: "Rice", unit: "1 cup" } ])
+                           ingredients_attributes: [ { name: "Rice", quantity: 1, unit: "cups" } ])
 
     patch recipe_url(@recipe), params: { recipe: {
-      ingredients_attributes: { "0" => { id: other.ingredients.first.id, name: "Hacked", unit: "x" } }
+      ingredients_attributes: { "0" => { id: other.ingredients.first.id, name: "Hacked", quantity: "1" } }
     } }
 
     assert_response :not_found

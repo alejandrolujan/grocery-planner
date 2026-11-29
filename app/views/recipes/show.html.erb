@@ -13,7 +13,7 @@
 <h2>Ingredients</h2>
 <ul id="ingredients">
   <% @recipe.ingredients.each do |ingredient| %>
-    <li><%= ingredient.name %> — <%= ingredient.unit %></li>
+    <li><%= ingredient.name %> — <%= ingredient_amount(ingredient) %></li>
   <% end %>
 </ul>
 

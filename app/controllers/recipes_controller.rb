@@ -57,7 +57,7 @@ class RecipesController < ApplicationController
     # Only allow a list of trusted parameters through.
     def recipe_params
       params.expect(recipe: [ :name, :preparation, :portions, protein_tags: [],
-                              ingredients_attributes: [ [ :id, :name, :unit, :_destroy ] ] ])
+                              ingredients_attributes: [ [ :id, :name, :quantity, :unit, :_destroy ] ] ])
     end
 
     # A re-rendered form always offers at least one ingredient row to fill in.

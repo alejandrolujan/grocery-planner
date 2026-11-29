@@ -10,13 +10,14 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_080731) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_091639) do
   create_table "ingredients", force: :cascade do |t|
     t.integer "recipe_id", null: false
     t.string "name", null: false
-    t.string "unit", null: false
+    t.string "unit"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.decimal "quantity", precision: 10, scale: 3, null: false
     t.index ["recipe_id"], name: "index_ingredients_on_recipe_id"
   end
 

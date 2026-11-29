@@ -1,7 +1,8 @@
 <%= tag.div class: "ingredient", hidden: form.object.marked_for_destruction?, data: { ingredients_target: "row" } do %>
   <%= form.hidden_field :id if form.object.persisted? %>
   <%= form.text_field :name, placeholder: "Name", aria: { label: "Ingredient name" } %>
-  <%= form.text_field :unit, placeholder: "Unit", aria: { label: "Ingredient unit" } %>
+  <%= form.number_field :quantity, value: ingredient_quantity(form.object), placeholder: "Quantity", min: 0, step: "any", class: "quantity", aria: { label: "Ingredient quantity" } %>
+  <%= form.select :unit, Ingredient::UNITS, { include_blank: "(no unit)" }, aria: { label: "Ingredient unit" } %>
   <%= form.hidden_field :_destroy, data: { ingredients_target: "destroy" } %>
   <button type="button" data-action="ingredients#remove">Remove</button>
 <% end %>

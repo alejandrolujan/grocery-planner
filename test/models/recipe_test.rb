@@ -7,7 +7,7 @@ class RecipeTest < ActiveSupport::TestCase
       preparation: "Grill the fish.\nAssemble the tacos.",
       portions: 2,
       protein_tags: [ "fish" ],
-      ingredients_attributes: [ { name: "White fish", unit: "400 g" } ]
+      ingredients_attributes: [ { name: "White fish", quantity: "400", unit: "g" } ]
     }.merge(overrides))
   end
 
@@ -17,7 +17,7 @@ class RecipeTest < ActiveSupport::TestCase
     assert_difference [ "Recipe.count", "Ingredient.count" ], 1 do
       assert recipe.save, recipe.errors.full_messages.to_sentence
     end
-    assert_equal [ [ "White fish", "400 g" ] ], recipe.reload.ingredients.pluck(:name, :unit)
+    assert_equal [ [ "White fish", 400, "g" ] ], recipe.reload.ingredients.pluck(:name, :quantity, :unit)
   end
 
   test "requires name and preparation" do
@@ -44,16 +44,44 @@ class RecipeTest < ActiveSupport::TestCase
     assert_includes recipe.errors[:ingredients], "must include at least one ingredient"
   end
 
-  test "requires each ingredient to have a name and a unit" do
-    recipe = build_recipe(ingredients_attributes: [ { name: "", unit: "1 cup" }, { name: "Milk", unit: " " } ])
+  test "requires each ingredient to have a name" do
+    recipe = build_recipe(ingredients_attributes: [ { name: "", quantity: "1", unit: "cups" } ])
 
     assert_not recipe.valid?
     assert recipe.errors.include?(:"ingredients.name")
+  end
+
+  test "requires each ingredient quantity to be a number above 0" do
+    [ "", "abc", "0", "-1" ].each do |quantity|
+      recipe = build_recipe(ingredients_attributes: [ { name: "Milk", quantity: quantity, unit: "ml" } ])
+
+      assert_not recipe.valid?, "quantity #{quantity.inspect} should be invalid"
+      assert recipe.errors.include?(:"ingredients.quantity")
+    end
+  end
+
+  test "accepts fractional quantities" do
+    recipe = build_recipe(ingredients_attributes: [ { name: "Milk", quantity: "0.5", unit: "cups" } ])
+
+    assert recipe.save, recipe.errors.full_messages.to_sentence
+    assert_equal BigDecimal("0.5"), recipe.ingredients.first.reload.quantity
+  end
+
+  test "unit is optional and must be one of the listed units" do
+    assert build_recipe(ingredients_attributes: [ { name: "Eggs", quantity: "4", unit: "" } ]).valid?
+    assert_nil build_recipe(ingredients_attributes: [ { name: "Eggs", quantity: "4", unit: "" } ]).ingredients.first.unit
+
+    Ingredient::UNITS.each do |unit|
+      assert build_recipe(ingredients_attributes: [ { name: "Milk", quantity: "1", unit: unit } ]).valid?, "#{unit} should be valid"
+    end
+
+    recipe = build_recipe(ingredients_attributes: [ { name: "Bread", quantity: "10", unit: "slices" } ])
+    assert_not recipe.valid?
     assert recipe.errors.include?(:"ingredients.unit")
   end
 
   test "ignores all-blank ingredient rows" do
-    recipe = build_recipe(ingredients_attributes: [ { name: "White fish", unit: "400 g" }, { name: "", unit: "" } ])
+    recipe = build_recipe(ingredients_attributes: [ { name: "White fish", quantity: "400", unit: "g" }, { name: "", quantity: "", unit: "" } ])
 
     assert recipe.save, recipe.errors.full_messages.to_sentence
     assert_equal 1, recipe.ingredients.count
