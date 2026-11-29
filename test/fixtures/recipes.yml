@@ -1,0 +1,7 @@
+bolognese:
+  name: Spaghetti bolognese
+  preparation: |-
+    Brown the meat.
+    Simmer with tomatoes for an hour.
+  portions: 4
+  protein_tags: ["beef", "pork"]

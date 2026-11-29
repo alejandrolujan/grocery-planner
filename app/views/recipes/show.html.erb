@@ -1,0 +1,27 @@
+<% content_for :title, @recipe.name %>
+
+<h1><%= @recipe.name %></h1>
+
+<dl>
+  <dt>Portions</dt>
+  <dd><%= @recipe.portions %></dd>
+
+  <dt>Protein</dt>
+  <dd><%= @recipe.protein_tags.join(", ") %></dd>
+</dl>
+
+<h2>Ingredients</h2>
+<ul id="ingredients">
+  <% @recipe.ingredients.each do |ingredient| %>
+    <li><%= ingredient.name %> — <%= ingredient.unit %></li>
+  <% end %>
+</ul>
+
+<h2>Preparation</h2>
+<div id="preparation"><%= simple_format @recipe.preparation %></div>
+
+<div class="actions">
+  <%= link_to "Edit", edit_recipe_path(@recipe) %>
+  <%= button_to "Delete", @recipe, method: :delete, data: { turbo_confirm: "Delete this recipe?" } %>
+  <%= link_to "Back to recipes", recipes_path %>
+</div>

@@ -1,0 +1,153 @@
+require "test_helper"
+
+class RecipesControllerTest < ActionDispatch::IntegrationTest
+  setup do
+    @recipe = recipes(:bolognese)
+  end
+
+  test "index lists recipe names with their protein tags" do
+    get root_url
+
+    assert_response :success
+    assert_select "#recipes a[href=?]", recipe_path(@recipe), text: "Spaghetti bolognese"
+    assert_select "#recipes td", text: "beef, pork"
+  end
+
+  test "index says when there are no recipes" do
+    Recipe.destroy_all
+    get recipes_url
+
+    assert_response :success
+    assert_select "p", text: "No recipes yet."
+  end
+
+  test "show displays every field" do
+    get recipe_url(@recipe)
+
+    assert_response :success
+    assert_select "h1", "Spaghetti bolognese"
+    assert_select "dd", "4"
+    assert_select "dd", "beef, pork"
+    assert_select "#ingredients li", 2
+    assert_select "#ingredients li", "Spaghetti — 500 g"
+    assert_select "#ingredients li", "Minced beef — 300 g"
+    assert_select "#preparation p", /Brown the meat\.\s*Simmer with tomatoes for an hour\./
+    assert_select "#preparation p br", 1
+    assert_select "a[href=?]", edit_recipe_path(@recipe)
+    assert_select "form[action=?] button[data-turbo-confirm]", recipe_path(@recipe)
+  end
+
+  test "new renders protein checkboxes and ingredient inputs" do
+    get new_recipe_url
+
+    assert_response :success
+    Recipe::PROTEIN_TAGS.each do |tag|
+      assert_select "input[type=checkbox][name='recipe[protein_tags][]'][value=?]", tag
+    end
+    assert_select "input[name='recipe[ingredients_attributes][0][name]']"
+    assert_select "input[name='recipe[ingredients_attributes][0][unit]']"
+    assert_select "template input[name='recipe[ingredients_attributes][NEW_INGREDIENT][name]']"
+  end
+
+  test "create saves the recipe with its ingredients and ignores blank rows" do
+    assert_difference "Recipe.count", 1 do
+      assert_difference "Ingredient.count", 2 do
+        post recipes_url, params: { recipe: {
+          name: "Fish tacos", portions: "2", preparation: "Grill.\nAssemble.",
+          protein_tags: [ "", "fish" ],
+          ingredients_attributes: {
+            "0" => { name: "White fish", unit: "400 g" },
+            "1" => { name: "Tortillas", unit: "8 pieces" },
+            "2" => { name: "", unit: "" }
+          }
+        } }
+      end
+    end
+
+    recipe = Recipe.find_by!(name: "Fish tacos")
+    assert_redirected_to recipe_url(recipe)
+    assert_equal [ "fish" ], recipe.protein_tags
+    assert_equal [ [ "White fish", "400 g" ], [ "Tortillas", "8 pieces" ] ], recipe.ingredients.pluck(:name, :unit)
+  end
+
+  test "create with invalid input saves nothing and shows the errors" do
+    assert_no_difference [ "Recipe.count", "Ingredient.count" ] do
+      post recipes_url, params: { recipe: {
+        name: "Fish tacos", portions: "2", preparation: "Grill.",
+        protein_tags: [ "" ],
+        ingredients_attributes: { "0" => { name: "", unit: "" } }
+      } }
+    end
+
+    assert_response :unprocessable_content
+    assert_select "#error_explanation li", "Protein tags must include at least one protein"
+    assert_select "#error_explanation li", "Ingredients must include at least one ingredient"
+    assert_select "input[name='recipe[name]'][value=?]", "Fish tacos"
+    assert_select "input[name='recipe[ingredients_attributes][0][name]']"
+  end
+
+  test "edit pre-fills the saved recipe and ingredients" do
+    get edit_recipe_url(@recipe)
+
+    assert_response :success
+    assert_select "input[name='recipe[name]'][value=?]", "Spaghetti bolognese"
+    assert_select "input[type=checkbox][value=beef][checked]"
+    assert_select "input[type=checkbox][value=fish]:not([checked])"
+    assert_select ".ingredient input[name$='[id]']", 2
+    assert_select ".ingredient input[value=?]", "Minced beef"
+  end
+
+  test "update changes fields and adds, changes and removes ingredients" do
+    spaghetti = ingredients(:spaghetti)
+    mince = ingredients(:mince)
+
+    patch recipe_url(@recipe), params: { recipe: {
+      name: "Veggie bolognese", portions: "6", preparation: "Simmer.",
+      protein_tags: [ "", "other" ],
+      ingredients_attributes: {
+        "0" => { id: spaghetti.id, name: "Spaghetti", unit: "600 g", _destroy: "0" },
+        "1" => { id: mince.id, name: "Minced beef", unit: "300 g", _destroy: "1" },
+        "2" => { name: "Lentils", unit: "250 g", _destroy: "0" }
+      }
+    } }
+
+    assert_redirected_to recipe_url(@recipe)
+    @recipe.reload
+    assert_equal [ "Veggie bolognese", 6, "Simmer.", [ "other" ] ],
+      [ @recipe.name, @recipe.portions, @recipe.preparation, @recipe.protein_tags ]
+    assert_equal [ [ "Spaghetti", "600 g" ], [ "Lentils", "250 g" ] ], @recipe.ingredients.pluck(:name, :unit)
+    assert_not Ingredient.exists?(mince.id)
+  end
+
+  test "update with invalid input leaves the saved recipe unchanged" do
+    patch recipe_url(@recipe), params: { recipe: { name: "", portions: "8" } }
+
+    assert_response :unprocessable_content
+    assert_select "#error_explanation li", "Name can't be blank"
+    @recipe.reload
+    assert_equal [ "Spaghetti bolognese", 4 ], [ @recipe.name, @recipe.portions ]
+  end
+
+  test "update cannot change another recipe's ingredients" do
+    other = Recipe.create!(name: "Other", portions: 1, preparation: "x", protein_tags: [ "other" ],
+                           ingredients_attributes: [ { name: "Rice", unit: "1 cup" } ])
+
+    patch recipe_url(@recipe), params: { recipe: {
+      ingredients_attributes: { "0" => { id: other.ingredients.first.id, name: "Hacked", unit: "x" } }
+    } }
+
+    assert_response :not_found
+    assert_equal "Rice", other.ingredients.first.reload.name
+  end
+
+  test "destroy deletes the recipe and its ingredients" do
+    assert_difference "Recipe.count", -1 do
+      assert_difference "Ingredient.count", -2 do
+        delete recipe_url(@recipe)
+      end
+    end
+
+    assert_redirected_to recipes_url
+    assert_response :see_other
+  end
+end

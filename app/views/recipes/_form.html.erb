@@ -1,0 +1,54 @@
+<%= form_with(model: recipe) do |form| %>
+  <% if recipe.errors.any? %>
+    <div id="error_explanation" class="errors">
+      <h2><%= pluralize(recipe.errors.count, "error") %> prohibited this recipe from being saved:</h2>
+
+      <ul>
+        <% recipe.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="field">
+    <%= form.label :name %>
+    <%= form.text_field :name %>
+  </div>
+
+  <div class="field">
+    <%= form.label :portions %>
+    <%= form.number_field :portions, min: 1, step: 1 %>
+  </div>
+
+  <fieldset class="field">
+    <legend>Protein</legend>
+    <%= form.collection_check_boxes :protein_tags, Recipe::PROTEIN_TAGS, :itself, :capitalize do |b| %>
+      <%= b.label(class: "checkbox") { b.check_box + " " + b.text } %>
+    <% end %>
+  </fieldset>
+
+  <fieldset class="field" data-controller="ingredients">
+    <legend>Ingredients</legend>
+    <%= form.fields_for :ingredients, include_id: false do |ingredient_form| %>
+      <%= render "ingredient_fields", form: ingredient_form %>
+    <% end %>
+
+    <template data-ingredients-target="template">
+      <%= form.fields_for :ingredients, Ingredient.new, child_index: "NEW_INGREDIENT" do |ingredient_form| %>
+        <%= render "ingredient_fields", form: ingredient_form %>
+      <% end %>
+    </template>
+
+    <button type="button" data-ingredients-target="addButton" data-action="ingredients#add">Add ingredient</button>
+  </fieldset>
+
+  <div class="field">
+    <%= form.label :preparation %>
+    <%= form.textarea :preparation, rows: 10 %>
+  </div>
+
+  <div>
+    <%= form.submit "Save recipe" %>
+  </div>
+<% end %>

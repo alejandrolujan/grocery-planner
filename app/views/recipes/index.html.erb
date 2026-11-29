@@ -1,0 +1,23 @@
+<% content_for :title, "Recipes" %>
+
+<h1>Recipes</h1>
+
+<% if @recipes.any? %>
+  <table id="recipes">
+    <thead>
+      <tr><th>Name</th><th>Protein</th></tr>
+    </thead>
+    <tbody>
+      <% @recipes.each do |recipe| %>
+        <tr id="<%= dom_id recipe %>">
+          <td><%= link_to recipe.name, recipe %></td>
+          <td><%= recipe.protein_tags.join(", ") %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p>No recipes yet.</p>
+<% end %>
+
+<p><%= link_to "New recipe", new_recipe_path %></p>
