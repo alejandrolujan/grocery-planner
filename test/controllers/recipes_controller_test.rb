@@ -127,6 +127,19 @@ class RecipesControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?] button[data-turbo-confirm]", recipe_path(@recipe)
   end
 
+  test "a recipe without preparation saves and its page has no preparation section" do
+    post recipes_url, params: { recipe: {
+      name: "Boiled eggs", portions: "1", preparation: "", protein_tags: [ "eggs" ],
+      ingredients_attributes: { "0" => { name: "Eggs", quantity: "2", unit: "" } }
+    } }
+
+    recipe = Recipe.find_by!(name: "Boiled eggs")
+    assert_nil recipe.preparation
+    follow_redirect!
+    assert_select "h2", text: "Preparation", count: 0
+    assert_select "#preparation", count: 0
+  end
+
   test "new renders protein checkboxes and ingredient inputs" do
     get new_recipe_url
 

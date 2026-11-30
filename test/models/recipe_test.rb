@@ -20,12 +20,20 @@ class RecipeTest < ActiveSupport::TestCase
     assert_equal [ [ "White fish", 400, "g" ] ], recipe.reload.ingredients.pluck(:name, :quantity, :unit)
   end
 
-  test "requires name and preparation" do
-    recipe = build_recipe(name: " ", preparation: "")
+  test "requires a name" do
+    recipe = build_recipe(name: " ")
 
     assert_not recipe.valid?
     assert recipe.errors.added?(:name, :blank)
-    assert recipe.errors.added?(:preparation, :blank)
+  end
+
+  test "preparation is optional and a blank one is stored as nil" do
+    [ nil, "", "  \n " ].each do |preparation|
+      recipe = build_recipe(preparation:)
+
+      assert recipe.save, recipe.errors.full_messages.to_sentence
+      assert_nil recipe.reload.preparation
+    end
   end
 
   test "requires portions to be a whole number of at least 1" do

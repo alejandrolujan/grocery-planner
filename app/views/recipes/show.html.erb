@@ -20,8 +20,10 @@
   <% end %>
 </ul>
 
-<h2>Preparation</h2>
-<div id="preparation"><%= simple_format @recipe.preparation %></div>
+<% if @recipe.preparation %>
+  <h2>Preparation</h2>
+  <div id="preparation"><%= simple_format @recipe.preparation %></div>
+<% end %>
 
 <div class="actions">
   <%= weekly_plan_button(@recipe) %>

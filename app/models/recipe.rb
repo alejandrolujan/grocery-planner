@@ -9,7 +9,10 @@ class Recipe < ApplicationRecord
   # Checkbox collections submit a hidden "" alongside the checked values.
   normalizes :protein_tags, with: ->(tags) { Array(tags).compact_blank.uniq }
 
-  validates :name, :preparation, presence: true
+  # Preparation is optional; a blank one is stored as nil.
+  normalizes :preparation, with: ->(text) { text.strip.presence }
+
+  validates :name, presence: true
   validates :portions, numericality: { only_integer: true, greater_than: 0 }
   validate :has_ingredients
   validate :has_valid_protein_tags
