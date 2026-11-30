@@ -19,6 +19,7 @@ class RecipesControllerTest < ActionDispatch::IntegrationTest
     [ root_url, new_recipe_url, recipe_url(@recipe), edit_recipe_url(@recipe) ].each do |url|
       get url
       assert_select "header.topbar nav a[href=?]", recipes_path, text: "Recipe List"
+      assert_select "header.topbar nav a[href=?]", shopping_list_path, text: "Shopping List"
     end
   end
 

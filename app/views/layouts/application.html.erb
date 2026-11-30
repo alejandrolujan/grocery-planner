@@ -31,6 +31,7 @@
           <% weekly_plan_page = controller_name == "recipes" && action_name == "index" && params[:in_weekly_plan] == "1" %>
           <li><%= link_to "Recipe List", recipes_path, aria: { current: (controller_name == "recipes" && !weekly_plan_page ? "page" : nil) } %></li>
           <li><%= link_to "Weekly Plan", recipes_path(in_weekly_plan: 1), aria: { current: (weekly_plan_page ? "page" : nil) } %></li>
+          <li><%= link_to "Shopping List", shopping_list_path, aria: { current: (controller_name == "shopping_lists" ? "page" : nil) } %></li>
         </ul>
       </nav>
     </header>

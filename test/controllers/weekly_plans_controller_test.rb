@@ -43,8 +43,9 @@ class WeeklyPlansControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "clearing empties the plan without changing or deleting recipes" do
+  test "clearing empties the plan and its stocked marks without changing or deleting recipes" do
     @bolognese.update!(in_weekly_plan: true)
+    StockedItem.create!(name: "white fish", measure: "mass")
     before = Recipe.order(:id).pluck(:id, :name, :portions, :preparation, :protein_tags)
 
     assert_no_difference [ "Recipe.count", "Ingredient.count" ] do
@@ -52,6 +53,7 @@ class WeeklyPlansControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_not Recipe.in_weekly_plan.exists?
+    assert_not StockedItem.exists?
     assert_equal before, Recipe.order(:id).pluck(:id, :name, :portions, :preparation, :protein_tags)
     assert_redirected_to recipes_url(in_weekly_plan: 1)
     assert_response :see_other

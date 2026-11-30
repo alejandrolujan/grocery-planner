@@ -1,0 +1,30 @@
+<% content_for :title, "Shopping list" %>
+
+<h1>Shopping list</h1>
+
+<% if @shopping_list.empty? %>
+  <p>Your weekly plan is empty. Add recipes from the <%= link_to "recipe list", recipes_path %> to build a shopping list.</p>
+<% else %>
+  <div class="list-toolbar">
+    <p class="muted">Everything the recipes in your weekly plan need.</p>
+    <%= link_to "Download as text", shopping_list_path(format: :txt), class: "button button-secondary" %>
+  </div>
+
+  <table id="shopping-list">
+    <thead>
+      <tr><th>Ingredient</th><th>Amount</th><th>Already stocked at home</th></tr>
+    </thead>
+    <tbody>
+      <% @shopping_list.items.each do |item| %>
+        <tr id="<%= shopping_item_dom_id(item) %>" class="<%= "stocked" if item.stocked? %>">
+          <td><%= item.name %></td>
+          <td><%= item.amount %></td>
+          <td class="plan-cell">
+            <span class="stocked-status"><%= stocked_status(item) %></span>
+            <%= stocked_button(item) %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

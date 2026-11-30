@@ -90,6 +90,9 @@ tbody tr:nth-child(even) { background: var(--stripe); }
 .plan-cell { white-space: nowrap; }
 .plan-cell form { display: inline; margin-left: .5rem; }
 .plan-cell .button { font-size: .8rem; padding: .3rem .65rem; }
+.muted { color: var(--muted); margin: 0; }
+tr.stocked td { color: var(--muted); }
+tr.stocked td:first-child { text-decoration: line-through; }
 .plan-status { display: inline-block; min-width: 2rem; }
 
 .list-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }

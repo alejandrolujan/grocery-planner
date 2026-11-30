@@ -3,6 +3,8 @@ Rails.application.routes.draw do
     resource :weekly_plan, only: %i[ create destroy ], module: :recipes
   end
   resource :weekly_plan, only: :destroy
+  resource :shopping_list, only: :show
+  resources :stocked_items, only: %i[ create destroy ]
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
