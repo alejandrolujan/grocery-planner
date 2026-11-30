@@ -140,6 +140,29 @@ class RecipesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#preparation", count: 0
   end
 
+  test "a recipe without protein saves and shows None in the list and on its page" do
+    post recipes_url, params: { recipe: {
+      name: "Rice", portions: "2", protein_tags: [ "" ],
+      ingredients_attributes: { "0" => { name: "Rice", quantity: "1", unit: "cups" } }
+    } }
+
+    recipe = Recipe.find_by!(name: "Rice")
+    assert_equal [], recipe.protein_tags
+    follow_redirect!
+    assert_select "dd", "None"
+
+    get recipes_url
+    assert_select "tr##{dom_id(recipe)} td", "None"
+  end
+
+  test "the form asks for confirmation when no protein is checked" do
+    get new_recipe_url
+
+    assert_select "form[data-controller=protein-confirm][data-action='submit->protein-confirm#confirm']" \
+      "[data-protein-confirm-message-value=?]", "This recipe has no protein. Save it anyway?"
+    assert_select "input[type=checkbox][data-protein-confirm-target=tag]", Recipe::PROTEIN_TAGS.size
+  end
+
   test "new renders protein checkboxes and ingredient inputs" do
     get new_recipe_url
 
@@ -182,13 +205,13 @@ class RecipesControllerTest < ActionDispatch::IntegrationTest
     assert_no_difference [ "Recipe.count", "Ingredient.count" ] do
       post recipes_url, params: { recipe: {
         name: "Fish tacos", portions: "2", preparation: "Grill.",
-        protein_tags: [ "" ],
+        protein_tags: [ "", "lamb" ],
         ingredients_attributes: { "0" => { name: "", quantity: "", unit: "" } }
       } }
     end
 
     assert_response :unprocessable_content
-    assert_select "#error_explanation li", "Protein tags must include at least one protein"
+    assert_select "#error_explanation li", "Protein tags contains an unknown protein"
     assert_select "#error_explanation li", "Ingredients must include at least one ingredient"
     assert_select "input[name='recipe[name]'][value=?]", "Fish tacos"
     assert_select "input[name='recipe[ingredients_attributes][0][name]']"

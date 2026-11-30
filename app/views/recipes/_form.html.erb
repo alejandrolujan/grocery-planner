@@ -1,4 +1,5 @@
-<%= form_with(model: recipe) do |form| %>
+<%= form_with(model: recipe, data: { controller: "protein-confirm", action: "submit->protein-confirm#confirm",
+      protein_confirm_message_value: "This recipe has no protein. Save it anyway?" }) do |form| %>
   <% if recipe.errors.any? %>
     <div id="error_explanation" class="errors">
       <h2><%= pluralize(recipe.errors.count, "error") %> prohibited this recipe from being saved:</h2>
@@ -22,10 +23,10 @@
   </div>
 
   <fieldset class="field">
-    <legend>Protein</legend>
+    <legend>Protein (optional)</legend>
     <div class="pill-options">
       <%= form.collection_check_boxes :protein_tags, Recipe::PROTEIN_TAGS, :itself, :itself do |b| %>
-        <%= b.label(class: "pill pill-option pill-#{b.value}") { b.check_box + b.text } %>
+        <%= b.label(class: "pill pill-option pill-#{b.value}") { b.check_box(data: { protein_confirm_target: "tag" }) + b.text } %>
       <% end %>
     </div>
   </fieldset>

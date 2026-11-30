@@ -95,15 +95,21 @@ class RecipeTest < ActiveSupport::TestCase
     assert_equal 1, recipe.ingredients.count
   end
 
-  test "requires at least one known protein tag" do
-    { [] => "must include at least one protein",
-      [ "" ] => "must include at least one protein",
-      [ "lamb" ] => "contains an unknown protein",
-      [ "fish", "lamb" ] => "contains an unknown protein" }.each do |tags, message|
+  test "protein tags are optional" do
+    [ [], [ "" ] ].each do |tags|
+      recipe = build_recipe(protein_tags: tags)
+
+      assert recipe.save, recipe.errors.full_messages.to_sentence
+      assert_equal [], recipe.reload.protein_tags
+    end
+  end
+
+  test "rejects unknown protein tags" do
+    [ [ "lamb" ], [ "fish", "lamb" ] ].each do |tags|
       recipe = build_recipe(protein_tags: tags)
 
       assert_not recipe.valid?, "protein_tags #{tags.inspect} should be invalid"
-      assert_includes recipe.errors[:protein_tags], message
+      assert_includes recipe.errors[:protein_tags], "contains an unknown protein"
     end
   end
 

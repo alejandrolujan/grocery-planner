@@ -26,9 +26,7 @@ class Recipe < ApplicationRecord
     end
 
     def has_valid_protein_tags
-      if protein_tags.empty?
-        errors.add(:protein_tags, "must include at least one protein")
-      elsif (protein_tags - PROTEIN_TAGS).any?
+      if (protein_tags - PROTEIN_TAGS).any?
         errors.add(:protein_tags, "contains an unknown protein")
       end
     end

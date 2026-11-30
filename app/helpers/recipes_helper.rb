@@ -1,6 +1,8 @@
 module RecipesHelper
   # Each protein tag as a coloured pill; colours live in application.css (.pill-beef, ...).
   def protein_pills(tags)
+    return tag.span("None", class: "muted") if tags.empty?
+
     tag.span(safe_join(tags.map { |protein| tag.span(protein, class: "pill pill-#{protein}") }), class: "pills")
   end
 
