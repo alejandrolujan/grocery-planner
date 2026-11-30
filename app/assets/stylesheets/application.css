@@ -14,8 +14,12 @@
 
   --beef: #9c3b33;
   --pork: #b0591f;
+  --chicken: #c4607c;
   --fish: #e6d8bd;
   --fish-text: #4f4232;
+  --eggs: #ffffff;
+  --eggs-text: #4a4238;
+  --eggs-border: #c9bfae;
   --other: #3f6184;
 
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
@@ -113,7 +117,9 @@ tbody td a:hover { text-decoration: underline; }
 }
 .pill-beef  { background: var(--beef); }
 .pill-pork  { background: var(--pork); }
+.pill-chicken { background: var(--chicken); }
 .pill-fish  { background: var(--fish); color: var(--fish-text); border-color: #d3c19f; }
+.pill-eggs  { background: var(--eggs); color: var(--eggs-text); border-color: var(--eggs-border); }
 .pill-other { background: var(--other); }
 
 /* On the form, an unchecked pill is an outline and a checked pill is filled. */
@@ -121,11 +127,15 @@ tbody td a:hover { text-decoration: underline; }
 .pill-option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .pill-option.pill-beef  { color: var(--beef);  border-color: var(--beef); }
 .pill-option.pill-pork  { color: var(--pork);  border-color: var(--pork); }
+.pill-option.pill-chicken { color: var(--chicken); border-color: var(--chicken); }
 .pill-option.pill-fish  { color: var(--fish-text); border-color: #c9b48d; }
+.pill-option.pill-eggs  { color: var(--eggs-text); border-color: var(--eggs-border); }
 .pill-option.pill-other { color: var(--other); border-color: var(--other); }
 .pill-option:has(input:checked).pill-beef  { background: var(--beef);  color: #fff; }
 .pill-option:has(input:checked).pill-pork  { background: var(--pork);  color: #fff; }
+.pill-option:has(input:checked).pill-chicken { background: var(--chicken); color: #fff; }
 .pill-option:has(input:checked).pill-fish  { background: var(--fish);  color: var(--fish-text); }
+.pill-option:has(input:checked).pill-eggs  { background: var(--eggs);  color: var(--eggs-text); border-color: var(--eggs-text); }
 .pill-option:has(input:checked).pill-other { background: var(--other); color: #fff; }
 .pill-option:has(input:checked)::before { content: "✓ "; }
 .pill-option:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }

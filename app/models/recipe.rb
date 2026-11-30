@@ -1,5 +1,5 @@
 class Recipe < ApplicationRecord
-  PROTEIN_TAGS = %w[beef pork fish other].freeze
+  PROTEIN_TAGS = %w[beef pork chicken fish eggs other].freeze
 
   scope :in_weekly_plan, -> { where(in_weekly_plan: true) }
 

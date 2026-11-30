@@ -90,8 +90,8 @@ class RecipeTest < ActiveSupport::TestCase
   test "requires at least one known protein tag" do
     { [] => "must include at least one protein",
       [ "" ] => "must include at least one protein",
-      [ "chicken" ] => "contains an unknown protein",
-      [ "fish", "chicken" ] => "contains an unknown protein" }.each do |tags, message|
+      [ "lamb" ] => "contains an unknown protein",
+      [ "fish", "lamb" ] => "contains an unknown protein" }.each do |tags, message|
       recipe = build_recipe(protein_tags: tags)
 
       assert_not recipe.valid?, "protein_tags #{tags.inspect} should be invalid"
@@ -128,5 +128,12 @@ class RecipeTest < ActiveSupport::TestCase
     assert_difference "Ingredient.count", -2 do
       recipes(:bolognese).destroy!
     end
+  end
+
+  test "chicken and eggs are valid proteins" do
+    recipe = recipes(:bolognese)
+    recipe.protein_tags = %w[chicken eggs]
+
+    assert recipe.valid?, recipe.errors.full_messages.to_sentence
   end
 end
