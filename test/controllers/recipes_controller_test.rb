@@ -199,6 +199,7 @@ class RecipesControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[type=number][name='recipe[ingredients_attributes][0][quantity]']"
     assert_select "select[name='recipe[ingredients_attributes][0][unit]'] option", Ingredient::UNITS.size + 1
     assert_select "template input[name='recipe[ingredients_attributes][NEW_INGREDIENT][name]']"
+    assert_select "button[data-action='ingredients#add']", "Add ingredients"
   end
 
   test "create saves the recipe with its ingredients and ignores blank rows" do

@@ -4,10 +4,18 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = [ "template", "addButton", "row", "destroy" ]
 
-  add() {
+  connect() {
     // Each new row needs a unique index so Rails reads it as a separate nested ingredient.
-    const html = this.templateTarget.innerHTML.replace(/NEW_INGREDIENT/g, Date.now().toString())
-    this.addButtonTarget.insertAdjacentHTML("beforebegin", html)
+    // Counting up from the load time never repeats, even for rows added in the same millisecond.
+    this.nextIndex = Date.now()
+  }
+
+  // Adds three empty rows at a time; blank rows are ignored when the recipe is saved.
+  add() {
+    for (let i = 0; i < 3; i++) {
+      const html = this.templateTarget.innerHTML.replace(/NEW_INGREDIENT/g, (this.nextIndex++).toString())
+      this.addButtonTarget.insertAdjacentHTML("beforebegin", html)
+    }
   }
 
   remove(event) {
