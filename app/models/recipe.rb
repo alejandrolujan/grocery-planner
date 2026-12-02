@@ -6,6 +6,17 @@ class Recipe < ApplicationRecord
   has_many :ingredients, -> { order(:id) }, dependent: :destroy, inverse_of: :recipe
   accepts_nested_attributes_for :ingredients, allow_destroy: true, reject_if: :all_blank
 
+  # Orders recipes by their proteins in PROTEIN_TAGS order (beef-only before beef + pork),
+  # recipes with no protein last, then by name. Done in Ruby because the tags are a JSON array.
+  def self.sort_by_protein(recipes)
+    recipes.sort_by { |recipe| [ recipe.protein_sort_key, recipe.name.downcase ] }
+  end
+
+  def protein_sort_key
+    positions = protein_tags.map { |protein| PROTEIN_TAGS.index(protein) || PROTEIN_TAGS.size }.sort
+    positions.empty? ? [ PROTEIN_TAGS.size + 1 ] : positions
+  end
+
   # Checkbox collections submit a hidden "" alongside the checked values.
   normalizes :protein_tags, with: ->(tags) { Array(tags).compact_blank.uniq }
 

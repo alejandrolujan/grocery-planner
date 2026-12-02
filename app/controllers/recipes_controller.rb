@@ -1,11 +1,13 @@
 class RecipesController < ApplicationController
   before_action :set_recipe, only: %i[ show edit update destroy ]
 
-  # GET /recipes, or GET /recipes?in_weekly_plan=1 for the weekly plan
+  # GET /recipes, or GET /recipes?in_weekly_plan=1 for the weekly plan; add sort=protein to sort by protein
   def index
     @weekly_plan_only = params[:in_weekly_plan] == "1"
+    @sort = params[:sort] == "protein" ? "protein" : "name"
     @recipes = Recipe.order(:name)
     @recipes = @recipes.in_weekly_plan if @weekly_plan_only
+    @recipes = Recipe.sort_by_protein(@recipes) if @sort == "protein"
     @weekly_plan_empty = !Recipe.in_weekly_plan.exists?
   end
 

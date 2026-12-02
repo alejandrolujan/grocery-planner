@@ -150,4 +150,18 @@ class RecipeTest < ActiveSupport::TestCase
 
     assert recipe.valid?, recipe.errors.full_messages.to_sentence
   end
+
+  test "sorting by protein follows the protein list order, untagged last, then name" do
+    recipes = [
+      build_recipe(name: "Plain rice", protein_tags: []),
+      build_recipe(name: "Omelette", protein_tags: %w[eggs]),
+      build_recipe(name: "surf and turf", protein_tags: %w[fish beef]),
+      build_recipe(name: "Burger", protein_tags: %w[beef]),
+      build_recipe(name: "Roast chicken", protein_tags: %w[chicken]),
+      build_recipe(name: "Bolognese", protein_tags: %w[beef pork])
+    ]
+
+    assert_equal [ "Burger", "Bolognese", "surf and turf", "Roast chicken", "Omelette", "Plain rice" ],
+      Recipe.sort_by_protein(recipes).map(&:name)
+  end
 end

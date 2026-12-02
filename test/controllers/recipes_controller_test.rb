@@ -39,6 +39,31 @@ class RecipesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the list sorts by name by default and by protein on request" do
+    Recipe.create!(name: "Apple pie", portions: 1, protein_tags: [],
+      ingredients_attributes: [ { name: "Apples", quantity: 4 } ])
+    Recipe.create!(name: "Fish pie", portions: 1, protein_tags: %w[fish],
+      ingredients_attributes: [ { name: "Cod", quantity: 400, unit: "g" } ])
+    names = -> { css_select("#recipes tbody tr td:first-child a").map(&:text) }
+
+    get recipes_url
+    assert_equal [ "Apple pie", "Fish pie", "Grilled sea bass", "Spaghetti bolognese" ], names.call
+    assert_select "th[aria-sort=ascending] a", "Name"
+
+    get recipes_url(sort: "protein")
+    assert_equal [ "Spaghetti bolognese", "Fish pie", "Grilled sea bass", "Apple pie" ], names.call
+    assert_select "th[aria-sort=ascending] a", "Protein"
+    assert_select "th a[href=?]", recipes_path, "Name"
+  end
+
+  test "switching between all recipes and the weekly plan keeps the protein sort" do
+    get recipes_url(sort: "protein", in_weekly_plan: 1)
+
+    assert_select "#recipes tbody tr", 1
+    assert_select ".filters a[href=?]", recipes_path(sort: "protein"), "All recipes"
+    assert_select "th a[href=?]", recipes_path(in_weekly_plan: 1), "Name"
+  end
+
   test "the weekly plan filter shows only planned recipes" do
     get recipes_url(in_weekly_plan: 1)
 

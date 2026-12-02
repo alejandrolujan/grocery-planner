@@ -5,8 +5,8 @@
 
 <div class="list-toolbar">
   <nav class="filters" aria-label="Filter recipes">
-    <%= link_to "All recipes", recipes_path, aria: { current: (@weekly_plan_only ? nil : "page") } %>
-    <%= link_to "In my weekly plan", recipes_path(in_weekly_plan: 1), aria: { current: (@weekly_plan_only ? "page" : nil) } %>
+    <%= link_to "All recipes", recipe_list_path(weekly_plan_only: false, sort: @sort), aria: { current: (@weekly_plan_only ? nil : "page") } %>
+    <%= link_to "In my weekly plan", recipe_list_path(weekly_plan_only: true, sort: @sort), aria: { current: (@weekly_plan_only ? "page" : nil) } %>
   </nav>
 
   <% unless @weekly_plan_empty %>
@@ -18,7 +18,7 @@
 <% if @recipes.any? %>
   <table id="recipes">
     <thead>
-      <tr><th>Name</th><th>Protein</th><th>In weekly plan</th></tr>
+      <tr><%= sort_header "Name", "name" %><%= sort_header "Protein", "protein" %><th>In weekly plan</th></tr>
     </thead>
     <tbody>
       <% @recipes.each do |recipe| %>

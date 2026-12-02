@@ -15,6 +15,20 @@ module RecipesHelper
     end
   end
 
+  # The recipe list URL for a filter and sort, leaving out defaults so the plain list stays /recipes.
+  def recipe_list_path(weekly_plan_only:, sort:)
+    recipes_path(in_weekly_plan: (1 if weekly_plan_only), sort: (sort unless sort == "name"))
+  end
+
+  # A column header that sorts the recipe list by that column, marked when it is the current sort.
+  def sort_header(label, sort)
+    current = @sort == sort
+    tag.th(aria: { sort: (current ? "ascending" : nil) }) do
+      link_to label, recipe_list_path(weekly_plan_only: @weekly_plan_only, sort:),
+        class: [ "sort-link", ("current" if current) ]
+    end
+  end
+
   def weekly_plan_status(recipe)
     recipe.in_weekly_plan ? "Yes" : "No"
   end
