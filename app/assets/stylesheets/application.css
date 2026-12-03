@@ -17,9 +17,6 @@
   --chicken: #c4607c;
   --fish: #e6d8bd;
   --fish-text: #4f4232;
-  --eggs: #ffffff;
-  --eggs-text: #4a4238;
-  --eggs-border: #c9bfae;
   --other: #3f6184;
 
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
@@ -104,6 +101,9 @@ tr.stocked td:first-child { text-decoration: line-through; }
 
 .list-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
 .list-toolbar form { margin: 0; }
+.toolbar-actions { display: flex; gap: .5rem; align-items: center; }
+.wizard-progress { color: var(--muted); font-size: .85rem; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 .25rem; }
+.in-plan { font-size: .8rem; margin-left: .4rem; }
 .filters { display: flex; gap: 1.25rem; }
 .filters a { text-decoration: none; color: var(--muted); padding: .2rem 0; border-bottom: 2px solid transparent; }
 .filters a:hover { color: var(--ink); }
@@ -122,7 +122,6 @@ tbody td a:hover { text-decoration: underline; }
 .pill-pork  { background: var(--pork); }
 .pill-chicken { background: var(--chicken); }
 .pill-fish  { background: var(--fish); color: var(--fish-text); border-color: #d3c19f; }
-.pill-eggs  { background: var(--eggs); color: var(--eggs-text); border-color: var(--eggs-border); }
 .pill-other { background: var(--other); }
 
 /* On the form, an unchecked pill is an outline and a checked pill is filled. */
@@ -132,13 +131,11 @@ tbody td a:hover { text-decoration: underline; }
 .pill-option.pill-pork  { color: var(--pork);  border-color: var(--pork); }
 .pill-option.pill-chicken { color: var(--chicken); border-color: var(--chicken); }
 .pill-option.pill-fish  { color: var(--fish-text); border-color: #c9b48d; }
-.pill-option.pill-eggs  { color: var(--eggs-text); border-color: var(--eggs-border); }
 .pill-option.pill-other { color: var(--other); border-color: var(--other); }
 .pill-option:has(input:checked).pill-beef  { background: var(--beef);  color: #fff; }
 .pill-option:has(input:checked).pill-pork  { background: var(--pork);  color: #fff; }
 .pill-option:has(input:checked).pill-chicken { background: var(--chicken); color: #fff; }
 .pill-option:has(input:checked).pill-fish  { background: var(--fish);  color: var(--fish-text); }
-.pill-option:has(input:checked).pill-eggs  { background: var(--eggs);  color: var(--eggs-text); border-color: var(--eggs-text); }
 .pill-option:has(input:checked).pill-other { background: var(--other); color: #fff; }
 .pill-option:has(input:checked)::before { content: "✓ "; }
 .pill-option:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
@@ -155,6 +152,8 @@ input[type="text"], input[type="number"], select, textarea {
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--herb); outline-offset: 0; border-color: var(--herb); }
 .field input[type="text"], .field textarea { width: 100%; }
 .field input[type="number"] { width: 7rem; }
+.checkbox-field { display: flex; align-items: center; gap: .5rem; }
+.checkbox-field label { margin: 0; }
 
 .ingredient { display: flex; gap: .5rem; align-items: center; margin-bottom: .5rem; }
 .ingredient input[type="text"] { flex: 1; min-width: 0; }

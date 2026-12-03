@@ -61,7 +61,7 @@ class RecipesController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def recipe_params
-      params.expect(recipe: [ :name, :preparation, :portions, protein_tags: [],
+      params.expect(recipe: [ :name, :preparation, :portions, :side_dish, protein_tags: [],
                               ingredients_attributes: [ [ :id, :name, :quantity, :unit, :_destroy ] ] ])
     end
 

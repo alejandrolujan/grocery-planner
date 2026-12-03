@@ -1,10 +1,20 @@
 class Recipe < ApplicationRecord
-  PROTEIN_TAGS = %w[beef pork chicken fish eggs other].freeze
+  PROTEIN_TAGS = %w[beef pork chicken fish other].freeze
 
   scope :in_weekly_plan, -> { where(in_weekly_plan: true) }
+  scope :side_dishes, -> { where(side_dish: true) }
+  scope :main_dishes, -> { where(side_dish: false) }
 
   has_many :ingredients, -> { order(:id) }, dependent: :destroy, inverse_of: :recipe
   accepts_nested_attributes_for :ingredients, allow_destroy: true, reject_if: :all_blank
+
+  # Empties the weekly plan and its shopping list stocked marks. Recipes themselves are never changed.
+  def self.clear_weekly_plan!
+    transaction do
+      in_weekly_plan.update_all(in_weekly_plan: false, updated_at: Time.current)
+      StockedItem.delete_all
+    end
+  end
 
   # Orders recipes by their proteins in PROTEIN_TAGS order (beef-only before beef + pork),
   # recipes with no protein last, then by name. Done in Ruby because the tags are a JSON array.

@@ -1,0 +1,62 @@
+<% content_for :title, "Plan my week" %>
+
+<% if @step.start? %>
+  <h1>Plan my week</h1>
+  <p>You already have <%= pluralize(@planned_count, "recipe") %> in your weekly plan.</p>
+  <div class="actions">
+    <%= button_to "Add to current plan", weekly_plan_wizard_path, params: { step: @step.key, mode: "add" }, class: "button" %>
+    <%= button_to "Clear plan and start over", weekly_plan_wizard_path, params: { step: @step.key, mode: "clear" },
+          class: "button button-danger", data: { turbo_confirm: "Remove all recipes from your weekly plan?" } %>
+  </div>
+
+<% elsif @step.done? %>
+  <h1>Your weekly plan is ready</h1>
+  <% if @planned.any? %>
+    <ul id="planned-recipes">
+      <% @planned.each do |recipe| %>
+        <li><%= link_to recipe.name, recipe %> <%= protein_pills(recipe.protein_tags) if recipe.protein_tags.any? %></li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p>Your weekly plan is empty.</p>
+  <% end %>
+  <div class="actions">
+    <%= link_to "See weekly plan", recipes_path(in_weekly_plan: 1), class: "button" %>
+    <%= link_to "See shopping list", shopping_list_path, class: "button button-secondary" %>
+  </div>
+
+<% else %>
+  <p class="wizard-progress">Step <%= @step.number %> of <%= WeeklyPlanWizard::PICK_STEPS %></p>
+  <h1><%= @step.title %><%= " for #{@main.name}" if @main %></h1>
+
+  <% if @candidates.any? %>
+    <table id="wizard-candidates">
+      <thead>
+        <tr><th>Name</th><th>Protein</th><th></th></tr>
+      </thead>
+      <tbody>
+        <% @candidates.each do |recipe| %>
+          <tr id="<%= dom_id recipe %>">
+            <td>
+              <%= link_to recipe.name, recipe %>
+              <% if recipe.in_weekly_plan %><span class="muted in-plan">In plan</span><% end %>
+            </td>
+            <td><%= protein_pills(recipe.protein_tags) %></td>
+            <td class="plan-cell">
+              <%= button_to "Pick", weekly_plan_wizard_path, params: { step: @step.key, recipe_id: recipe.id }, class: "button button-secondary" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% elsif @step.side? %>
+    <p>No side dishes yet. Mark recipes as side dishes on their edit page.</p>
+  <% else %>
+    <p>No <%= @step.protein %> recipes yet.</p>
+  <% end %>
+
+  <div class="actions">
+    <%= link_to "Skip", wizard_step_path(WeeklyPlanWizard.next_after_skip(@step)), class: "button button-quiet", id: "wizard-skip" %>
+    <%= link_to "Exit wizard", recipes_path(in_weekly_plan: 1) %>
+  </div>
+<% end %>

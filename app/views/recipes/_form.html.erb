@@ -31,6 +31,11 @@
     </div>
   </fieldset>
 
+  <div class="field checkbox-field">
+    <%= form.check_box :side_dish, data: { protein_confirm_target: "side" } %>
+    <%= form.label :side_dish, "Side dish" %>
+  </div>
+
   <fieldset class="field" data-controller="ingredients">
     <legend>Ingredients</legend>
     <%= form.fields_for :ingredients, include_id: false do |ingredient_form| %>

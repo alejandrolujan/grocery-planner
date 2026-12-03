@@ -144,17 +144,37 @@ class RecipeTest < ActiveSupport::TestCase
     end
   end
 
-  test "chicken and eggs are valid proteins" do
-    recipe = recipes(:bolognese)
-    recipe.protein_tags = %w[chicken eggs]
+  test "chicken is a protein and eggs no longer is" do
+    assert build_recipe(protein_tags: %w[chicken]).valid?
 
-    assert recipe.valid?, recipe.errors.full_messages.to_sentence
+    recipe = build_recipe(protein_tags: %w[eggs])
+    assert_not recipe.valid?
+    assert_includes recipe.errors[:protein_tags], "contains an unknown protein"
+  end
+
+  test "side dishes and main dishes split the recipes" do
+    side = build_recipe(name: "Rice", side_dish: true, protein_tags: [])
+    side.save!
+
+    assert_equal [ side ], Recipe.side_dishes.to_a
+    assert_equal Recipe.count - 1, Recipe.main_dishes.count
+    assert_not_includes Recipe.main_dishes, side
+  end
+
+  test "clearing the weekly plan empties it and its stocked marks only" do
+    StockedItem.create!(name: "milk", measure: "volume")
+
+    assert_no_difference "Recipe.count" do
+      Recipe.clear_weekly_plan!
+    end
+    assert_not Recipe.in_weekly_plan.exists?
+    assert_not StockedItem.exists?
   end
 
   test "sorting by protein follows the protein list order, untagged last, then name" do
     recipes = [
       build_recipe(name: "Plain rice", protein_tags: []),
-      build_recipe(name: "Omelette", protein_tags: %w[eggs]),
+      build_recipe(name: "Omelette", protein_tags: %w[other]),
       build_recipe(name: "surf and turf", protein_tags: %w[fish beef]),
       build_recipe(name: "Burger", protein_tags: %w[beef]),
       build_recipe(name: "Roast chicken", protein_tags: %w[chicken]),

@@ -9,10 +9,13 @@
     <%= link_to "In my weekly plan", recipe_list_path(weekly_plan_only: true, sort: @sort), aria: { current: (@weekly_plan_only ? "page" : nil) } %>
   </nav>
 
+  <div class="toolbar-actions">
+  <%= link_to "Plan my week", weekly_plan_wizard_path, class: "button" %>
   <% unless @weekly_plan_empty %>
     <%= button_to "Clear weekly plan", weekly_plan_path, method: :delete, class: "button button-danger",
           data: { turbo_confirm: "Remove all recipes from your weekly plan?" } %>
   <% end %>
+  </div>
 </div>
 
 <% if @recipes.any? %>

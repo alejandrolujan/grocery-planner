@@ -2,7 +2,9 @@ Rails.application.routes.draw do
   resources :recipes do
     resource :weekly_plan, only: %i[ create destroy ], module: :recipes
   end
-  resource :weekly_plan, only: :destroy
+  resource :weekly_plan, only: :destroy do
+    resource :wizard, only: %i[ show create ], module: :weekly_plans
+  end
   resource :shopping_list, only: :show
   resources :stocked_items, only: %i[ create destroy ]
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html

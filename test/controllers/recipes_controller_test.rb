@@ -154,7 +154,7 @@ class RecipesControllerTest < ActionDispatch::IntegrationTest
 
   test "a recipe without preparation saves and its page has no preparation section" do
     post recipes_url, params: { recipe: {
-      name: "Boiled eggs", portions: "1", preparation: "", protein_tags: [ "eggs" ],
+      name: "Boiled eggs", portions: "1", preparation: "", protein_tags: [ "other" ],
       ingredients_attributes: { "0" => { name: "Eggs", quantity: "2", unit: "" } }
     } }
 
@@ -180,12 +180,28 @@ class RecipesControllerTest < ActionDispatch::IntegrationTest
     assert_select "tr##{dom_id(recipe)} td", "None"
   end
 
+  test "a recipe can be marked as a side dish and unmarked again" do
+    post recipes_url, params: { recipe: {
+      name: "Steamed broccoli", portions: "2", side_dish: "1", protein_tags: [ "" ],
+      ingredients_attributes: { "0" => { name: "Broccoli", quantity: "1", unit: "" } }
+    } }
+    recipe = Recipe.find_by!(name: "Steamed broccoli")
+    assert recipe.side_dish
+
+    get edit_recipe_url(recipe)
+    assert_select "input[type=checkbox][name='recipe[side_dish]'][checked]"
+
+    patch recipe_url(recipe), params: { recipe: { side_dish: "0" } }
+    assert_not recipe.reload.side_dish
+  end
+
   test "the form asks for confirmation when no protein is checked" do
     get new_recipe_url
 
     assert_select "form[data-controller=protein-confirm][data-action='submit->protein-confirm#confirm']" \
       "[data-protein-confirm-message-value=?]", "This recipe has no protein. Save it anyway?"
     assert_select "input[type=checkbox][data-protein-confirm-target=tag]", Recipe::PROTEIN_TAGS.size
+    assert_select "input[type=checkbox][name='recipe[side_dish]'][data-protein-confirm-target=side]"
   end
 
   test "new renders protein checkboxes and ingredient inputs" do
