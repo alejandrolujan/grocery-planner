@@ -28,6 +28,7 @@
 <div class="actions">
   <%= weekly_plan_button(@recipe) %>
   <%= link_to "Edit", edit_recipe_path(@recipe), class: "button" %>
+  <%= button_to "Duplicate", recipe_duplicate_path(@recipe), class: "button button-secondary" %>
   <%= button_to "Delete", @recipe, method: :delete, class: "button button-danger", data: { turbo_confirm: "Delete this recipe?" } %>
   <%= link_to "Back to recipes", recipes_path %>
 </div>

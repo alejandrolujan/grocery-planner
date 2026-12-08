@@ -16,6 +16,15 @@ class Recipe < ApplicationRecord
     end
   end
 
+  # A saved copy named "Copy of <name>", with its own copies of the ingredients.
+  # It starts outside the weekly plan.
+  def duplicate!
+    Recipe.create!(
+      name: "Copy of #{name}", preparation:, portions:, protein_tags:, side_dish:,
+      ingredients_attributes: ingredients.map { |ingredient| ingredient.slice(:name, :quantity, :unit) }
+    )
+  end
+
   # Orders recipes by their proteins in PROTEIN_TAGS order (beef-only before beef + pork),
   # recipes with no protein last, then by name. Done in Ruby because the tags are a JSON array.
   def self.sort_by_protein(recipes)

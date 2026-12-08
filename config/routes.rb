@@ -1,6 +1,7 @@
 Rails.application.routes.draw do
   resources :recipes do
     resource :weekly_plan, only: %i[ create destroy ], module: :recipes
+    resource :duplicate, only: :create, module: :recipes
   end
   resource :weekly_plan, only: :destroy do
     resource :wizard, only: %i[ show create ], module: :weekly_plans
