@@ -17,7 +17,7 @@ class WeeklyPlans::WizardsControllerTest < ActionDispatch::IntegrationTest
   test "the recipe list links to the wizard" do
     get recipes_url
 
-    assert_select ".list-toolbar a[href=?]", weekly_plan_wizard_path, "Plan my week"
+    assert_select ".list-toolbar a[href=?]", weekly_plan_wizard_path, "Weekly Wonderful Wizard"
   end
 
   test "with recipes already planned the wizard first asks whether to clear or add" do
