@@ -27,6 +27,12 @@ class ShoppingList
   def to_buy = items.reject(&:stocked?)
   def stocked = items.select(&:stocked?)
 
+  # Only what to buy, one "M <name>: <amount>" line each, with no header or footer, for importing
+  # into another app. Empty when there is nothing to buy.
+  def to_import_text
+    to_buy.map { |item| "M #{item.name}: #{item.amount}\n" }.join
+  end
+
   def to_text(date)
     lines = [ "Shopping list — #{date.iso8601}", "" ]
     if empty?

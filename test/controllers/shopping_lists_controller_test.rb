@@ -16,7 +16,8 @@ class ShoppingListsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#shopping-list", text: /Spaghetti/, count: 0
     assert_select "#item-mass-white-fish .stocked-status", "No"
     assert_select "#item-mass-white-fish form[action=?] button", stocked_items_path, "Mark stocked"
-    assert_select "a[href=?]", shopping_list_path(format: :txt), "Download as text"
+    assert_select "a[href=?]", shopping_list_path(format: :txt), "😎 Download"
+    assert_select "a[href=?]", shopping_list_path(format: :txt, style: "import"), "🤖 Import"
   end
 
   test "a marked line shows as stocked with a button to undo" do
@@ -43,12 +44,27 @@ class ShoppingListsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the import download lists only what to buy, one M-prefixed line each, with nothing else" do
+    StockedItem.create!(name: "white fish", measure: "mass")
+    Recipe.create!(name: "Rice bowl", portions: 1, protein_tags: [], in_weekly_plan: true,
+      ingredients_attributes: [ { name: "Rice", quantity: 1, unit: "cups" }, { name: "Eggs", quantity: 2 } ])
+
+    travel_to Date.new(2026, 12, 10) do
+      get shopping_list_url(format: :txt, style: "import")
+    end
+
+    assert_equal "text/plain", response.media_type
+    assert_match(/attachment; filename="shopping-list-import-2026-12-10.txt"/, response.headers["Content-Disposition"])
+    assert_equal "M Eggs: 2\nM Rice: 1 cups\n", response.body
+  end
+
   test "an empty plan says so and offers no download" do
     Recipe.update_all(in_weekly_plan: false)
     get shopping_list_url
 
     assert_select "p", /Your weekly plan is empty\./
     assert_select "a[href=?]", shopping_list_path(format: :txt), count: 0
+    assert_select "a[href=?]", shopping_list_path(format: :txt, style: "import"), count: 0
   end
 
   test "the top bar links to the shopping list and marks it current there" do

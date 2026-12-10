@@ -7,7 +7,10 @@
 <% else %>
   <div class="list-toolbar">
     <p class="muted">Everything the recipes in your weekly plan need.</p>
-    <%= link_to "Download as text", shopping_list_path(format: :txt), class: "button button-secondary" %>
+    <div class="toolbar-actions">
+      <%= link_to "😎 Download", shopping_list_path(format: :txt), class: "button button-secondary" %>
+      <%= link_to "🤖 Import", shopping_list_path(format: :txt, style: "import"), class: "button button-secondary" %>
+    </div>
   </div>
 
   <table id="shopping-list">

@@ -79,6 +79,15 @@ class ShoppingListTest < ActiveSupport::TestCase
     assert_equal [ [ "milk", "2 l" ] ], lines
   end
 
+  test "the import text has one M line per item to buy and nothing when everything is stocked" do
+    plan "A", [ "Milk", 1, "cups" ], [ "Salt", 1, "tsp" ]
+    StockedItem.create!(name: "salt", measure: "volume")
+    assert_equal "M Milk: 1 cups\n", ShoppingList.new.to_import_text
+
+    StockedItem.create!(name: "milk", measure: "volume")
+    assert_equal "", ShoppingList.new.to_import_text
+  end
+
   test "the text says when the plan is empty" do
     assert_equal "Shopping list — 2026-11-30\n\nYour weekly plan is empty.\n", ShoppingList.new.to_text(Date.new(2026, 11, 30))
   end
